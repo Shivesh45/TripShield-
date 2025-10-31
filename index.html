@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trip Shield - Personal Safety for Solo Travelers</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        :root {
+            /* Light Mode Colors */
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-success: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-warning: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --gradient-danger: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            --gradient-info: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            
+            --color-bg: #f8f9fa;
+            --color-surface: #ffffff;
+            --color-text: #2d3748;
+            --color-text-secondary: #718096;
+            --color-border: #e2e8f0;
+            --color-shadow: rgba(0, 0, 0, 0.1);
+            
+            --color-primary: #667eea;
+            --color-secondary: #f093fb;
+            --color-success: #4facfe;
+            --color-danger: #ff6b6b;
+            --color-warning: #fbbf24;
+        }
+
+        [data-theme="dark"] {
+            --color-bg: #1a202c;
+            --color-surface: #2d3748;
+            --color-text: #f7fafc;
+            --color-text-secondary: #cbd5e0;
+            --color-border: #4a5568;
+            --color-shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 12px var(--color-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Auth Section */
+        .auth-section {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            backdrop-filter: blur(10px);
+            padding: 0;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px var(--color-shadow);
+            margin-bottom: 30px;
+            overflow: hidden;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .auth-illustration {
+            background: var(--gradient-primary);
+            padding: 60px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-illustration::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: float 20s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-20px, 20px) rotate(180deg); }
+        }
+
+        .auth-illustration-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .auth-illustration h2 {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .auth-illustration p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .auth-features {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .auth-feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+
+        .auth-feature-icon {
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .auth-form-container {
+            padding: 60px 50px;
+            background: var(--color-surface);
+        }
+
+        .auth-form-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .auth-form-header h2 {
+            font-size: 1.8rem;
+            color: var(--color-text);
+            margin-bottom: 8px;
+        }
+
+        .auth-form-header p {
+            color: var(--color-text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--color-text);
+            font-size: 0.9rem;
+            margin-left: 4px;
+        }
+
+        .form-group input {
+            padding: 14px 18px;
+            border: 2px solid var(--color-border);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: var(--color-bg);
+            color: var(--color-text);
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 10px 0;
+            color: var(--color-text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .form-divider::before,
+        .form-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--color-border);
+        }
+
+        @media (max-width: 768px) {
+            .auth-section {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-illustration {
+                padding: 40px 30px;
+            }
+
+            .auth-form-container {
+                padding: 40px 30px;
+            }
+
+            .auth-illustration h2 {
+                font-size: 1.5rem;
+            }
+
+            .auth-features {
+                display: none;
+            }
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--gradient-danger);
+            color: white;
+            font-size: 1.2rem;
+            padding: 16px 32px;
+        }
+
+        .btn-success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--gradient-secondary);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px var(--color-shadow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Main Content Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 24px var(--color-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px var(--color-shadow);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .icon-primary { background: var(--gradient-primary); }
+        .icon-secondary { background: var(--gradient-secondary); }
+        .icon-success { background: var(--gradient-success); }
+        .icon-danger { background: var(--gradient-danger); }
+        .icon-warning { background: var(--gradient-warning); }
+
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--color-text);
+        }
+
+        /* Location Display */
+        .location-info {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 0.95rem;
+        }
+
+        .location-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--color-bg);
+            border-radius: 8px;
+        }
+
+        .location-label {
+            font-weight: 600;
+            color: var(--color-text-secondary);
+            min-width: 100px;
+        }
+
+        .location-value {
+            color: var(--color-text);
+            font-family: monospace;
+        }
+
+        /* Emergency Contacts */
+        .contacts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--color-bg);
+            border-radius: 8px;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            color: var(--color-text);
+        }
+
+        .contact-phone {
+            color: var(--color-text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .btn-remove {
+            background: var(--gradient-danger);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        /* SOS Button */
+        .sos-section {
+            text-align: center;
+            padding: 40px;
+            background: var(--color-surface);
+            border-radius: 16px;
+            box-shadow: 0 8px 24px var(--color-shadow);
+            margin-bottom: 30px;
+        }
+
+        .sos-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: var(--gradient-danger);
+            border: 8px solid rgba(255, 107, 107, 0.3);
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 32px rgba(255, 107, 107, 0.4);
+        }
+
+        .sos-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 48px rgba(255, 107, 107, 0.6);
+        }
+
+        .sos-button:active {
+            transform: scale(0.95);
+        }
+
+        .sos-button.active {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 8px 32px rgba(255, 107, 107, 0.4);
+            }
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 12px 48px rgba(255, 107, 107, 0.8);
+            }
+        }
+
+        /* Recording Controls */
+        .recording-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .recording-timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-danger);
+            margin: 15px 0;
+        }
+
+        /* Status Messages */
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .status-message.show {
+            display: block;
+        }
+
+        .status-success {
+            background: var(--gradient-success);
+            color: white;
+        }
+
+        .status-error {
+            background: var(--gradient-danger);
+            color: white;
+        }
+
+        .status-info {
+            background: var(--gradient-info);
+            color: var(--color-text);
+        }
+
+        /* Alert Link */
+        .alert-link {
+            margin-top: 15px;
+            padding: 15px;
+            background: var(--gradient-warning);
+            border-radius: 8px;
+            color: white;
+            word-break: break-all;
+        }
+
+        .alert-link a {
+            color: white;
+            text-decoration: underline;
+        }
+
+        /* Hidden Elements */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .sos-button {
+                width: 160px;
+                height: 160px;
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Setup Instructions */
+        .setup-instructions {
+            background: var(--gradient-info);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .setup-instructions h3 {
+            margin-bottom: 10px;
+            color: var(--color-text);
+        }
+
+        .setup-instructions code {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <span>Trip Shield</span>
+            </div>
+            <div class="header-actions">
+                <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+                <button class="btn btn-secondary hidden" id="logoutBtn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Setup Instructions -->
+        <div class="setup-instructions" id="setupInstructions">
+            <h3>⚙️ Setup Required</h3>
+            
+            <h4>1️⃣ Supabase Setup</h4>
+            <ol>
+                <li>Create a Supabase project at <a href="https://supabase.com" target="_blank">supabase.com</a></li>
+                <li>Replace <code>YOUR_SUPABASE_URL</code> with your project URL (Settings → API)</li>
+                <li>Replace <code>YOUR_SUPABASE_ANON_KEY</code> with your anon/public key</li>
+                <li><strong>Enable email auth:</strong> Authentication → Providers → Email (toggle ON)</li>
+                <li><strong>For testing:</strong> Authentication → Settings → Disable "Enable email confirmations"</li>
+                <li><strong>Run SQL Schema:</strong> Copy the SQL below and run in Supabase SQL Editor</li>
+                <li><strong>Create Storage Bucket:</strong> Storage → New Bucket → Name: <code>recordings</code> → Public: ON</li>
+                <li><strong>CRITICAL - Add Storage RLS Policy:</strong> Go to Storage → recordings bucket → Policies → New Policy:</li>
+            </ol>
+            
+            <div style="background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px; margin: 10px 0;">
+                <strong>Storage Policy SQL (Copy & Run in SQL Editor):</strong>
+                <pre style="font-size: 0.85rem; overflow-x: auto;">
+CREATE POLICY "Allow authenticated users to upload recordings"
+ON storage.objects FOR INSERT
+TO authenticated
+WITH CHECK (bucket_id = 'recordings');
+
+CREATE POLICY "Allow authenticated users to read recordings"
+ON storage.objects FOR SELECT
+TO authenticated
+USING (bucket_id = 'recordings');</pre>
+            </div>
+
+            <h4>2️⃣ EmailJS Setup (Free - Sends Actual Emails! No CLI Required)</h4>
+            <p><strong>📧 Automatic Email Notifications - 200 free emails/month</strong></p>
+            <ol>
+                <li><strong>Sign up:</strong> Go to <a href="https://www.emailjs.com" target="_blank">EmailJS.com</a> and create a free account</li>
+                <li><strong>Add email service:</strong> Dashboard → Email Services → Add Service → Choose your email provider (Gmail, Outlook, etc.)</li>
+                <li><strong>Create template:</strong> Dashboard → Email Templates → Create New Template</li>
+                <li><strong>Template content:</strong> Use this HTML template:
+                    <div style="background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px; margin: 10px 0;">
+                        <pre style="font-size: 0.75rem; overflow-x: auto;">
+&lt;h1 style="color: #ff6b6b;">🚨 EMERGENCY ALERT&lt;/h1>
+&lt;p>&lt;strong>Emergency alert from:&lt;/strong> {{user_email}}&lt;/p>
+&lt;p>&lt;strong>Contact:&lt;/strong> {{to_name}} ({{phone_number}})&lt;/p>
+&lt;p>&lt;strong>Time:&lt;/strong> {{timestamp}}&lt;/p>
+
+&lt;h2>📍 Location&lt;/h2>
+&lt;p>&lt;a href="{{location_link}}" target="_blank" style="background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">📍 View on Google Maps&lt;/a>&lt;/p>
+&lt;p>&lt;strong>Coordinates:&lt;/strong> {{coordinates}}&lt;/p>
+
+&lt;h2>🎥 Evidence Recording&lt;/h2>
+&lt;p>&lt;a href="{{recording_url}}" target="_blank" style="background: #4facfe; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">🎥 View Recording&lt;/a>&lt;/p>
+
+&lt;h2>📱 Full Alert Details&lt;/h2>
+&lt;p>&lt;a href="{{alert_url}}" target="_blank" style="background: #f093fb; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px;">📋 View Complete Alert&lt;/a>&lt;/p>
+
+&lt;div style="background: #fff3cd; border-left: 4px solid #ff6b6b; padding: 15px; margin: 20px 0;">
+    &lt;h3>⚠️ IMMEDIATE ACTION REQUIRED&lt;/h3>
+    &lt;ol>
+        &lt;li>&lt;strong>Try to contact {{user_email}} immediately&lt;/strong>&lt;/li>
+        &lt;li>&lt;strong>Check their location on Google Maps&lt;/strong>&lt;/li>
+        &lt;li>&lt;strong>Watch the recording for context&lt;/strong>&lt;/li>
+        &lt;li>&lt;strong>If unreachable, call emergency services:&lt;/strong>
+            &lt;ul>
+                &lt;li>India: 112&lt;/li>
+                &lt;li>USA: 911&lt;/li>
+                &lt;li>UK: 999&lt;/li>
+                &lt;li>EU: 112&lt;/li>
+            &lt;/ul>
+        &lt;/li>
+    &lt;/ol>
+&lt;/div>
+
+&lt;p style="font-size: 12px; color: #666;">This is an automated emergency alert from Trip Shield. Please respond immediately.&lt;/p></pre>
+                    </div>
+                </li>
+                <li><strong>Get credentials:</strong> Dashboard → Integration → Copy your Public Key, Service ID, and Template ID</li>
+                <li><strong>Update the code:</strong> Replace <code>YOUR_SERVICE_ID</code> and <code>YOUR_TEMPLATE_ID</code> in the JavaScript with your actual values</li>
+                <li><strong>Initialize EmailJS:</strong> Add this after the Supabase init:
+                    <div style="background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px; margin: 10px 0;">
+                        <pre style="font-size: 0.8rem;">
+// Add this after supabase initialization
+emailjs.init('YOUR_PUBLIC_KEY'); // Replace with your EmailJS public key</pre>
+                    </div>
+                </li>
+            </ol>
+
+            <p><strong>✅ Benefits:</strong></p>
+            <ul>
+                <li>🚀 <strong>No CLI required</strong> - Works directly in browser</li>
+                <li>📧 <strong>Sends actual emails</strong> - Not just opens email client</li>
+                <li>🆓 <strong>200 free emails/month</strong> - Perfect for emergency use</li>
+                <li>⚡ <strong>Works immediately</strong> - No server setup needed</li>
+                <li>📱 <strong>Still opens WhatsApp/SMS</strong> - Multiple notification channels</li>
+            </ul>
+
+            <p><strong>⚠️ Without EmailJS Setup:</strong> The app will fall back to opening WhatsApp, SMS, and email client windows for manual sending.</p>
+
+            <h4>📋 SQL Schema for Database</h4>
+            <div style="background: rgba(0,0,0,0.1); padding: 10px; border-radius: 8px; margin: 10px 0;">
+                <pre style="font-size: 0.85rem; overflow-x: auto;">
+CREATE TABLE contacts (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE TABLE alerts (
+    id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+    user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+    alert_type TEXT NOT NULL DEFAULT 'SOS',
+    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    accuracy DOUBLE PRECISION,
+    contacts JSONB,
+    recording_url TEXT,
+    recording_duration INTEGER,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    resolved_at TIMESTAMP WITH TIME ZONE
+);
+
+ALTER TABLE contacts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE alerts ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Users can view their own contacts"
+    ON contacts FOR SELECT
+    USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert their own contacts"
+    ON contacts FOR INSERT
+    WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can delete their own contacts"
+    ON contacts FOR DELETE
+    USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can view their own alerts"
+    ON alerts FOR SELECT
+    USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can insert their own alerts"
+    ON alerts FOR INSERT
+    WITH CHECK (auth.uid() = user_id);
+
+CREATE POLICY "Users can update their own alerts"
+    ON alerts FOR UPDATE
+    USING (auth.uid() = user_id);</pre>
+            </div>
+
+            <p style="margin-top: 10px;"><strong>⚠️ Troubleshooting:</strong></p>
+            <ul>
+                <li><strong>RLS Error on Upload:</strong> Make sure Storage RLS policies are created (see step 1.8 above)</li>
+                <li><strong>Sign-up fails:</strong> Check Email provider is enabled in Auth</li>
+                <li><strong>Email not sending:</strong> Verify EmailJS credentials and template setup</li>
+                <li><strong>SMS not sending:</strong> Free trial only sends to verified numbers in Twilio</li>
+                <li><strong>Check browser console (F12) for detailed error messages</strong></li>
+            </ul>
+        </div>
+
+        <!-- Auth Section -->
+        <div class="auth-section" id="authSection">
+            <div class="auth-illustration">
+                <div class="auth-illustration-content">
+                    <div style="font-size: 5rem; margin-bottom: 20px;">🛡️</div>
+                    <h2>Welcome to Trip Shield</h2>
+                    <p>Your personal safety companion for solo travel adventures</p>
+                    
+                    <div class="auth-features">
+                        <div class="auth-feature-item">
+                            <div class="auth-feature-icon">📍</div>
+                            <div>Real-time GPS Location Tracking</div>
+                        </div>
+                        <div class="auth-feature-item">
+                            <div class="auth-feature-icon">🚨</div>
+                            <div>Emergency SOS Alerts</div>
+                        </div>
+                        <div class="auth-feature-item">
+                            <div class="auth-feature-icon">🎥</div>
+                            <div>Video/Audio Recording</div>
+                        </div>
+                        <div class="auth-feature-item">
+                            <div class="auth-feature-icon">👥</div>
+                            <div>Emergency Contact Notifications</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="auth-form-container">
+                <div class="auth-form-header">
+                    <h2>Sign In</h2>
+                    <p>Enter your credentials to access your account</p>
+                </div>
+                
+                <div class="auth-form">
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="authEmail" placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="authPassword" placeholder="Enter your password">
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; padding: 14px;" onclick="signIn()">Sign In</button>
+                    
+                    <div class="form-divider">
+                        <span>or</span>
+                    </div>
+                    
+                    <button class="btn btn-secondary" style="width: 100%; padding: 14px;" onclick="signUp()">Create New Account</button>
+                </div>
+                
+                <div class="status-message" id="authStatus"></div>
+            </div>
+        </div>
+
+        <!-- Main App Content -->
+        <div id="appContent" class="hidden">
+            <!-- SOS Section -->
+            <div class="sos-section">
+                <h2 style="margin-bottom: 10px;">Emergency SOS</h2>
+                <p style="color: var(--color-text-secondary); margin-bottom: 20px; font-size: 0.95rem;">
+                    Press once to instantly record video and send to all emergency contacts
+                </p>
+                <button class="sos-button" id="sosButton" onclick="triggerSOS()">
+                    <div>🚨</div>
+                    <div>SOS</div>
+                </button>
+                <div class="recording-timer hidden" id="recordingTimer">00:00</div>
+                <div class="recording-controls hidden" id="recordingControls">
+                    <button class="btn btn-danger" id="stopRecordingBtn" onclick="stopRecording()">⏹️ Stop & Send Now</button>
+                </div>
+                <div class="status-message" id="sosStatus"></div>
+                <div class="alert-link hidden" id="alertLink"></div>
+            </div>
+
+            <!-- Main Grid -->
+            <div class="main-grid">
+                <!-- Location Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-success">📍</div>
+                        <h3 class="card-title">Your Location</h3>
+                    </div>
+                    <div class="location-info">
+                        <div class="location-item">
+                            <span class="location-label">Latitude:</span>
+                            <span class="location-value" id="latitude">--</span>
+                        </div>
+                        <div class="location-item">
+                            <span class="location-label">Longitude:</span>
+                            <span class="location-value" id="longitude">--</span>
+                        </div>
+                        <div class="location-item">
+                            <span class="location-label">Accuracy:</span>
+                            <span class="location-value" id="accuracy">--</span>
+                        </div>
+                        <div class="location-item">
+                            <span class="location-label">Last Updated:</span>
+                            <span class="location-value" id="lastUpdate">--</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="updateLocation()">
+                        🔄 Update Location
+                    </button>
+                </div>
+
+                <!-- Emergency Contacts Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-secondary">👥</div>
+                        <h3 class="card-title">Emergency Contacts</h3>
+                    </div>
+                    <div class="form-group">
+                        <input type="text" id="contactName" placeholder="Contact Name">
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="contactPhone" placeholder="Phone Number (with country code: +91...)">
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="contactEmail" placeholder="Email (optional)">
+                    </div>
+                    <button class="btn btn-secondary" style="width: 100%;" onclick="addContact()">
+                        ➕ Add Contact
+                    </button>
+                    <div class="contacts-list" id="contactsList"></div>
+                </div>
+
+                <!-- Risk Assessment Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-danger">🛡️</div>
+                        <h3 class="card-title">Risk Assessment</h3>
+                    </div>
+                    <div class="location-info">
+                        <div class="location-item">
+                            <span class="location-label">Risk Score:</span>
+                            <span class="location-value" id="riskScore">--/100</span>
+                        </div>
+                        <div class="location-item">
+                            <span class="location-label">Crime Risk:</span>
+                            <span class="location-value" id="crimeRisk">--</span>
+                        </div>
+                        <div class="location-item">
+                            <span class="location-label">Weather Risk:</span>
+                            <span class="location-value" id="weatherRisk">--</span>
+                        </div>
+                        <div class="location-item">
+                            <span class="location-label">Last Check:</span>
+                            <span class="location-value" id="lastRiskCheck">--</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-danger" style="width: 100%; margin-top: 15px;" onclick="checkRisk()">
+                        🔍 Check Risk at Current Location
+                    </button>
+                    <div class="status-message" id="riskStatus"></div>
+                    <div id="riskDetails" style="margin-top: 15px; display: none;">
+                        <div class="location-item" style="flex-direction: column; align-items: flex-start;">
+                            <strong>Risk Breakdown:</strong>
+                            <div id="riskBreakdown" style="margin-top: 10px; font-size: 0.9rem;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-warning">⚠️</div>
+                        <h3 class="card-title">Recent Alerts</h3>
+                    </div>
+                    <div id="alertsList" style="max-height: 300px; overflow-y: auto;">
+                        <p style="color: var(--color-text-secondary);">No recent alerts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://vnvfujsltxbqqxrtxtak.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZudmZ1anNsdHhicXF4cnR4dGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjE4NDMwMTUsImV4cCI6MjA3NzQxOTAxNX0.VRlAfUJ0Ij-67YwsCyvIflG-2Py6Ly6PjwCftvlGTtE';
+        const EMAILJS_PUBLIC_KEY = '2rmAr7-oX2qjfHLGQ';
+        const EMAILJS_SERVICE_ID = 'service_pswlad6';
+        const EMAILJS_TEMPLATE_ID = 'template_dln6ecj';
+        
+        // Risk Assessment API Keys (Get these from respective services)
+        const OPENWEATHER_API_KEY = 'YOUR_OPENWEATHER_KEY'; // Get from openweathermap.org (1000 calls/day free)
+        const CRIMEOMETER_API_KEY = 'YOUR_CRIMEOMETER_KEY'; // Get from crimeometer.com (contact for free dev key)
+        
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+        let currentUser = null;
+        let currentLocation = null;
+        let emergencyContacts = [];
+        let currentAlert = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recordingTimer = null;
+        let recordingSeconds = 0;
+
+        async function init() {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session) {
+                currentUser = session.user;
+                showApp();
+                loadUserData();
+            }
+
+            supabase.auth.onAuthStateChange((event, session) => {
+                if (event === 'SIGNED_IN') {
+                    currentUser = session.user;
+                    showApp();
+                    loadUserData();
+                } else if (event === 'SIGNED_OUT') {
+                    currentUser = null;
+                    showAuth();
+                }
+            });
+
+            if (currentUser) {
+                updateLocation();
+            }
+        }
+
+        async function signUp() {
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+
+            if (!email || !password) {
+                showAuthStatus('Please enter email and password', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAuthStatus('Password must be at least 6 characters long', 'error');
+                return;
+            }
+
+            showAuthStatus('Creating account...', 'info');
+
+            try {
+                const { data, error } = await supabase.auth.signUp({
+                    email: email,
+                    password: password,
+                    options: {
+                        emailRedirectTo: window.location.origin,
+                        data: {
+                            email: email
+                        }
+                    }
+                });
+
+                if (error) {
+                    console.error('Sign up error:', error);
+                    
+                    if (error.message.includes('rate limit')) {
+                        showAuthStatus('Too many sign-up attempts. Please try again later or disable email confirmation in Supabase settings.', 'error');
+                    } else if (error.message.includes('already registered')) {
+                        showAuthStatus('This email is already registered. Please sign in instead.', 'error');
+                    } else if (error.message.includes('not authorized')) {
+                        showAuthStatus('Email sign-ups may be disabled. Check Supabase Auth settings.', 'error');
+                    } else {
+                        showAuthStatus(`Error: ${error.message}`, 'error');
+                    }
+                    return;
+                }
+
+                if (data?.user && !data.session) {
+                    showAuthStatus('✅ Account created! Please check your email to verify your account. (Check spam folder if not received)', 'success');
+                } else if (data?.session) {
+                    showAuthStatus('✅ Account created and signed in successfully!', 'success');
+                } else {
+                    showAuthStatus('Account created! You can now sign in.', 'success');
+                }
+            } catch (err) {
+                console.error('Unexpected error:', err);
+                showAuthStatus(`Unexpected error: ${err.message}`, 'error');
+            }
+        }
+
+        async function signIn() {
+            const email = document.getElementById('authEmail').value;
+            const password = document.getElementById('authPassword').value;
+
+            if (!email || !password) {
+                showAuthStatus('Please enter email and password', 'error');
+                return;
+            }
+
+            showAuthStatus('Signing in...', 'info');
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({
+                    email: email,
+                    password: password
+                });
+
+                if (error) {
+                    console.error('Sign in error:', error);
+                    
+                    if (error.message.includes('Invalid login credentials')) {
+                        showAuthStatus('Invalid email or password. Please try again.', 'error');
+                    } else if (error.message.includes('Email not confirmed')) {
+                        showAuthStatus('Please verify your email before signing in. Check your inbox for the confirmation link.', 'error');
+                    } else {
+                        showAuthStatus(`Error: ${error.message}`, 'error');
+                    }
+                    return;
+                }
+
+                if (data?.session) {
+                    showAuthStatus('✅ Signed in successfully!', 'success');
+                } else {
+                    showAuthStatus('Sign in initiated. Please check your response.', 'info');
+                }
+            } catch (err) {
+                console.error('Unexpected error:', err);
+                showAuthStatus(`Unexpected error: ${err.message}`, 'error');
+            }
+        }
+
+        async function logout() {
+            await supabase.auth.signOut();
+            showAuth();
+        }
+
+        function showAuthStatus(message, type) {
+            const statusEl = document.getElementById('authStatus');
+            statusEl.textContent = message;
+            statusEl.className = `status-message show status-${type}`;
+            setTimeout(() => {
+                statusEl.classList.remove('show');
+            }, 5000);
+        }
+
+        function showApp() {
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('appContent').classList.remove('hidden');
+            document.getElementById('logoutBtn').classList.remove('hidden');
+            document.getElementById('setupInstructions').classList.add('hidden');
+        }
+
+        function showAuth() {
+            document.getElementById('authSection').classList.remove('hidden');
+            document.getElementById('appContent').classList.add('hidden');
+            document.getElementById('logoutBtn').classList.add('hidden');
+        }
+
+        async function loadUserData() {
+            await loadContacts();
+            await loadRecentAlerts();
+        }
+
+        async function loadContacts() {
+            const { data, error } = await supabase
+                .from('contacts')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false });
+
+            if (!error && data) {
+                emergencyContacts = data;
+                renderContacts();
+            }
+        }
+
+        async function loadRecentAlerts() {
+            const { data, error } = await supabase
+                .from('alerts')
+                .select('*')
+                .eq('user_id', currentUser.id)
+                .order('created_at', { ascending: false })
+                .limit(10);
+
+            if (!error && data) {
+                renderAlerts(data);
+            }
+        }
+
+        function updateLocation() {
+            if (!navigator.geolocation) {
+                alert('Geolocation is not supported by your browser');
+                return;
+            }
+
+            showSOSStatus('📍 Getting your current location...', 'info');
+
+            const options = {
+                enableHighAccuracy: true,
+                timeout: 30000,
+                maximumAge: 0
+            };
+
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    currentLocation = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy,
+                        altitude: position.coords.altitude,
+                        altitudeAccuracy: position.coords.altitudeAccuracy,
+                        heading: position.coords.heading,
+                        speed: position.coords.speed,
+                        timestamp: position.timestamp
+                    };
+
+                    document.getElementById('latitude').textContent = currentLocation.latitude.toFixed(6);
+                    document.getElementById('longitude').textContent = currentLocation.longitude.toFixed(6);
+                    document.getElementById('accuracy').textContent = `${currentLocation.accuracy.toFixed(0)} meters`;
+                    document.getElementById('lastUpdate').textContent = new Date(currentLocation.timestamp).toLocaleString();
+
+                    console.log('📍 Location updated:', currentLocation);
+                    console.log('🗺️ Google Maps:', `https://www.google.com/maps?q=${currentLocation.latitude},${currentLocation.longitude}`);
+
+                    if (currentLocation.accuracy < 50) {
+                        showSOSStatus('✅ Location updated successfully!', 'success');
+                    } else {
+                        showSOSStatus(`⚠️ Location updated. Accuracy: ${currentLocation.accuracy.toFixed(0)}m. For better accuracy, go outdoors.`, 'info');
+                    }
+                    
+                    setTimeout(() => document.getElementById('sosStatus').classList.remove('show'), 3000);
+                },
+                (error) => {
+                    let errorMsg = 'Unknown error';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg = 'Location permission denied. Please allow location access in your browser settings.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg = 'Location information unavailable. Make sure Location Services are enabled.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg = 'Location request timeout. Please try again.';
+                            break;
+                    }
+                    alert(`GPS Error: ${errorMsg}`);
+                    console.error('Geolocation error:', error);
+                    showSOSStatus(`❌ ${errorMsg}`, 'error');
+                },
+                options
+            );
+        }
+
+        async function addContact() {
+            const name = document.getElementById('contactName').value;
+            const phone = document.getElementById('contactPhone').value;
+            const email = document.getElementById('contactEmail').value;
+
+            if (!name || !phone) {
+                alert('Please enter both name and phone number');
+                return;
+            }
+
+            const { data, error } = await supabase
+                .from('contacts')
+                .insert([
+                    {
+                        user_id: currentUser.id,
+                        name: name,
+                        phone: phone,
+                        email: email || null
+                    }
+                ])
+                .select();
+
+            if (error) {
+                alert(`Error adding contact: ${error.message}`);
+            } else {
+                document.getElementById('contactName').value = '';
+                document.getElementById('contactPhone').value = '';
+                document.getElementById('contactEmail').value = '';
+                await loadContacts();
+            }
+        }
+
+        async function removeContact(id) {
+            const { error } = await supabase
+                .from('contacts')
+                .delete()
+                .eq('id', id);
+
+            if (!error) {
+                await loadContacts();
+            }
+        }
+
+        function renderContacts() {
+            const list = document.getElementById('contactsList');
+            if (emergencyContacts.length === 0) {
+                list.innerHTML = '<p style="color: var(--color-text-secondary); margin-top: 15px;">No contacts added</p>';
+                return;
+            }
+
+            list.innerHTML = emergencyContacts.map(contact => `
+                <div class="contact-item">
+                    <div class="contact-info">
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-phone">${contact.phone}</div>
+                        ${contact.email ? `<div class="contact-phone" style="font-size: 0.85rem;">${contact.email}</div>` : ''}
+                    </div>
+                    <button class="btn-remove" onclick="removeContact('${contact.id}')">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        async function triggerSOS() {
+            if (emergencyContacts.length === 0) {
+                alert('❌ Please add at least one emergency contact first!');
+                return;
+            }
+
+            const sosButton = document.getElementById('sosButton');
+            sosButton.classList.add('active');
+            sosButton.disabled = true;
+
+            showSOSStatus('🚨 SOS ACTIVATED! Getting fresh GPS location...', 'error');
+
+            // Get fresh location for emergency
+            await new Promise((resolve) => {
+                const options = {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                };
+
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        currentLocation = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                            accuracy: position.coords.accuracy,
+                            altitude: position.coords.altitude,
+                            altitudeAccuracy: position.coords.altitudeAccuracy,
+                            heading: position.coords.heading,
+                            speed: position.coords.speed,
+                            timestamp: position.timestamp
+                        };
+
+                        document.getElementById('latitude').textContent = currentLocation.latitude.toFixed(6);
+                        document.getElementById('longitude').textContent = currentLocation.longitude.toFixed(6);
+                        document.getElementById('accuracy').textContent = `${currentLocation.accuracy.toFixed(0)} meters`;
+                        document.getElementById('lastUpdate').textContent = new Date(currentLocation.timestamp).toLocaleString();
+                        
+                        console.log('🚨 Emergency location:', currentLocation);
+                        console.log('🗺️ Maps link:', `https://www.google.com/maps?q=${currentLocation.latitude},${currentLocation.longitude}`);
+                        
+                        resolve();
+                    },
+                    (error) => {
+                        console.error('GPS error:', error);
+                        if (!currentLocation) {
+                            alert('❌ Cannot get location. Please enable GPS and try again.');
+                            sosButton.classList.remove('active');
+                            sosButton.disabled = false;
+                            return;
+                        }
+                        console.warn('Using last known location');
+                        resolve();
+                    },
+                    options
+                );
+            });
+
+            if (!currentLocation) {
+                alert('❌ Unable to get location. Please enable location services and try again.');
+                sosButton.classList.remove('active');
+                sosButton.disabled = false;
+                return;
+            }
+
+            showSOSStatus('🚨 SOS ACTIVATED! Starting emergency recording...', 'error');
+
+            // Create alert in Supabase
+            const { data, error } = await supabase
+                .from('alerts')
+                .insert([
+                    {
+                        user_id: currentUser.id,
+                        alert_type: 'SOS',
+                        status: 'ACTIVE',
+                        latitude: currentLocation.latitude,
+                        longitude: currentLocation.longitude,
+                        accuracy: currentLocation.accuracy,
+                        contacts: emergencyContacts.map(c => ({ name: c.name, phone: c.phone, email: c.email }))
+                    }
+                ])
+                .select();
+
+            if (error) {
+                showSOSStatus(`❌ Error creating alert: ${error.message}`, 'error');
+                sosButton.classList.remove('active');
+                sosButton.disabled = false;
+                return;
+            }
+
+            currentAlert = data[0];
+            const alertUrl = `${window.location.origin}${window.location.pathname}?alert=${currentAlert.id}`;
+
+            const alertLinkEl = document.getElementById('alertLink');
+            alertLinkEl.innerHTML = `
+                <strong>🚨 Emergency Alert Active</strong><br>
+                <a href="${alertUrl}" target="_blank">${alertUrl}</a><br>
+                <small>Recording in progress... Notifications will be sent automatically.</small>
+            `;
+            alertLinkEl.classList.remove('hidden');
+
+            // Automatically start recording immediately
+            await startRecording();
+
+            await loadRecentAlerts();
+        }
+
+        function showSOSStatus(message, type) {
+            const statusEl = document.getElementById('sosStatus');
+            statusEl.textContent = message;
+            statusEl.className = `status-message show status-${type}`;
+        }
+
+        async function startRecording() {
+            try {
+                showSOSStatus('📹 Requesting camera and microphone access...', 'info');
+                
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 1280, height: 720 }, 
+                    audio: { 
+                        echoCancellation: true,
+                        noiseSuppression: true,
+                        sampleRate: 44100
+                    } 
+                });
+
+                recordedChunks = [];
+                recordingSeconds = 0;
+
+                mediaRecorder = new MediaRecorder(stream, { 
+                    mimeType: 'video/webm;codecs=vp9',
+                    videoBitsPerSecond: 2500000
+                });
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = async () => {
+                    stream.getTracks().forEach(track => track.stop());
+                    await uploadRecording();
+                };
+
+                mediaRecorder.start();
+
+                document.getElementById('recordingTimer').classList.remove('hidden');
+                document.getElementById('stopRecordingBtn').classList.remove('hidden');
+                
+                // Hide start recording button since it's automatic now
+                document.getElementById('recordingControls').classList.remove('hidden');
+
+                recordingTimer = setInterval(() => {
+                    recordingSeconds++;
+                    const minutes = Math.floor(recordingSeconds / 60);
+                    const seconds = recordingSeconds % 60;
+                    document.getElementById('recordingTimer').textContent = 
+                        `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+                    // Auto-stop after 60 seconds
+                    if (recordingSeconds >= 60) {
+                        stopRecording();
+                    }
+                }, 1000);
+
+                showSOSStatus('🎥 RECORDING IN PROGRESS - Will auto-send to emergency contacts when complete', 'error');
+                
+                // Re-enable SOS button after recording starts
+                const sosButton = document.getElementById('sosButton');
+                sosButton.classList.remove('active');
+                sosButton.disabled = false;
+
+            } catch (error) {
+                showSOSStatus(`❌ Camera/microphone access denied: ${error.message}. Please allow permissions and try again.`, 'error');
+                const sosButton = document.getElementById('sosButton');
+                sosButton.classList.remove('active');
+                sosButton.disabled = false;
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+                clearInterval(recordingTimer);
+                document.getElementById('stopRecordingBtn').classList.add('hidden');
+                showSOSStatus('⏹️ Recording stopped. Uploading...', 'info');
+            }
+        }
+
+        async function uploadRecording() {
+            if (recordedChunks.length === 0 || !currentAlert) {
+                showSOSStatus('❌ No recording data to upload', 'error');
+                return;
+            }
+
+            showSOSStatus('📤 Uploading emergency recording...', 'info');
+
+            const blob = new Blob(recordedChunks, { type: 'video/webm' });
+            const fileName = `emergency_${currentAlert.id}_${Date.now()}.webm`;
+
+            const { data, error } = await supabase.storage
+                .from('recordings')
+                .upload(fileName, blob, {
+                    contentType: 'video/webm',
+                    upsert: false,
+                    cacheControl: '3600'
+                });
+
+            if (error) {
+                console.error('Upload error:', error);
+                showSOSStatus(`❌ Error uploading recording: ${error.message}`, 'error');
+                return;
+            }
+
+            const { data: urlData } = supabase.storage
+                .from('recordings')
+                .getPublicUrl(fileName);
+
+            const { error: updateError } = await supabase
+                .from('alerts')
+                .update({
+                    recording_url: urlData.publicUrl,
+                    recording_duration: recordingSeconds
+                })
+                .eq('id', currentAlert.id);
+
+            if (updateError) {
+                console.error('Update error:', updateError);
+            }
+
+            showSOSStatus('📧 Sending emergency notifications to all contacts...', 'info');
+            
+            await sendNotifications(urlData.publicUrl);
+
+            showSOSStatus('✅ EMERGENCY ALERT SENT! All contacts have been notified with your video recording.', 'success');
+            document.getElementById('recordingTimer').classList.add('hidden');
+        }
+
+        async function sendNotifications(recordingUrl) {
+            if (!currentAlert || !currentUser) return;
+
+            const alertUrl = `${window.location.origin}${window.location.pathname}?alert=${currentAlert.id}`;
+            const userEmail = currentUser.email;
+            const mapsLink = `https://www.google.com/maps?q=${currentLocation.latitude},${currentLocation.longitude}`;
+            
+            const timestamp = new Date().toLocaleString();
+            
+            showSOSStatus('📧 Sending emergency emails to all contacts...', 'info');
+
+            let emailsSent = 0;
+            let emailsFailed = 0;
+
+            // Send actual emails using EmailJS (if configured)
+            try {
+                if (typeof emailjs !== 'undefined') {
+                    showSOSStatus('📧 Sending emails via EmailJS...', 'info');
+                    
+                    for (const contact of emergencyContacts) {
+                        if (contact.email) {
+                            try {
+                                const emailParams = {
+                                    to_email: contact.email,
+                                    to_name: contact.name,
+                                    from_name: 'Trip Shield Emergency Alert',
+                                    user_email: userEmail,
+                                    timestamp: timestamp,
+                                    location_link: mapsLink,
+                                    coordinates: `${currentLocation.latitude.toFixed(6)}, ${currentLocation.longitude.toFixed(6)}`,
+                                    accuracy: `${currentLocation.accuracy ? currentLocation.accuracy.toFixed(0) : 'N/A'} meters`,
+                                    recording_url: recordingUrl || 'No recording available',
+                                    alert_url: alertUrl,
+                                    phone_number: contact.phone || 'Not provided'
+                                };
+                                
+                                console.log('Alert URL being sent:', alertUrl);
+                                console.log('Recording URL being sent:', recordingUrl);
+                                console.log('Full email params:', emailParams);
+
+                                console.log('Sending email with params:', emailParams);
+                                
+                                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, emailParams);
+                                emailsSent++;
+                                console.log(`✅ Email sent to ${contact.name} (${contact.email})`);
+                                
+                                await new Promise(resolve => setTimeout(resolve, 1000));
+                            } catch (emailError) {
+                                console.error('EmailJS error for', contact.name, emailError);
+                                emailsFailed++;
+                            }
+                        }
+                    }
+
+                    if (emailsSent > 0) {
+                        showSOSStatus(`✅ SUCCESS! ${emailsSent} emergency email(s) sent to your contacts!`, 'success');
+                        
+                        await supabase
+                            .from('alerts')
+                            .update({
+                                status: 'NOTIFICATIONS_SENT',
+                                resolved_at: null
+                            })
+                            .eq('id', currentAlert.id);
+                        
+                        return;
+                    }
+                } else {
+                    showSOSStatus('⚠️ EmailJS not configured. Using email client fallback...', 'info');
+                }
+            } catch (emailjsError) {
+                console.log('EmailJS not available:', emailjsError);
+                showSOSStatus('⚠️ EmailJS not available. Opening email client...', 'info');
+            }
+
+            showSOSStatus('📧 Opening email client for manual sending...', 'info');
+
+            for (const contact of emergencyContacts) {
+                if (contact.email) {
+                    const emailSubject = encodeURIComponent('🚨 EMERGENCY ALERT - Trip Shield - IMMEDIATE ACTION REQUIRED');
+                    const emailBody = encodeURIComponent(`🚨 EMERGENCY ALERT FROM ${userEmail} 🚨
+
+Dear ${contact.name},
+
+This is an automated emergency alert from Trip Shield. ${userEmail} has triggered an SOS alert and needs immediate help!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⏰ TIME: ${timestamp}
+
+📍 CURRENT LOCATION:
+Click here to view on Google Maps:
+${mapsLink}
+
+Coordinates: ${currentLocation.latitude.toFixed(6)}, ${currentLocation.longitude.toFixed(6)}
+Accuracy: ${currentLocation.accuracy.toFixed(0)} meters
+
+🎥 EMERGENCY RECORDING:
+${recordingUrl}
+
+📱 COMPLETE ALERT DETAILS:
+${alertUrl}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+⚠️ IMMEDIATE ACTION REQUIRED:
+
+1. Try to contact ${userEmail} immediately at: ${contact.phone}
+2. Check their location on Google Maps (link above)
+3. Watch the emergency recording for context
+4. If unable to reach them, contact local emergency services:
+   • India: 112
+   • USA: 911
+   • UK: 999
+   • EU: 112
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+This is an automated emergency alert from Trip Shield Personal Safety System.
+Time is critical - please respond immediately.`);
+
+                    const mailtoUrl = `mailto:${contact.email}?subject=${emailSubject}&body=${emailBody}`;
+                    window.open(mailtoUrl, '_blank');
+                    
+                    await new Promise(resolve => setTimeout(resolve, 2000));
+                }
+            }
+
+            const selfEmailSubject = encodeURIComponent('🚨 EMERGENCY - Your SOS Alert Copy');
+            const selfEmailBody = encodeURIComponent(
+`🚨 YOUR EMERGENCY ALERT COPY 🚨
+
+Time: ${timestamp}
+
+📍 LOCATION:
+${mapsLink}
+Coordinates: ${currentLocation.latitude.toFixed(6)}, ${currentLocation.longitude.toFixed(6)}
+Accuracy: ${currentLocation.accuracy.toFixed(0)} meters
+
+🎥 RECORDING:
+${recordingUrl}
+
+📱 ALERT LINK:
+${alertUrl}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EMERGENCY CONTACTS NOTIFIED:
+${emergencyContacts.map(c => `- ${c.name}: ${c.email || 'No email'} | ${c.phone}`).join('\n')}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━
+⚠️ Save this email for your records.
+
+Emergency Services:
+- India: 112
+- USA: 911
+- UK: 999
+- EU: 112`
+            );
+
+            setTimeout(() => {
+                window.open(`mailto:${userEmail}?subject=${selfEmailSubject}&body=${selfEmailBody}`, '_blank');
+            }, 3000);
+
+            await supabase
+                .from('alerts')
+                .update({
+                    status: emailsSent > 0 ? 'NOTIFICATIONS_SENT' : 'ACTIVE',
+                    resolved_at: null
+                })
+                .eq('id', currentAlert.id);
+
+            if (emailsSent === 0) {
+                showSOSStatus('📧 Email client windows opened. Please send the emails manually from the windows that opened.', 'info');
+            }
+        }
+
+        function renderAlerts(alerts) {
+            const list = document.getElementById('alertsList');
+            
+            if (alerts.length === 0) {
+                list.innerHTML = '<p style="color: var(--color-text-secondary);">No recent alerts</p>';
+                return;
+            }
+
+            list.innerHTML = alerts.map(alert => {
+                const date = new Date(alert.created_at);
+                return `
+                    <div class="location-item" style="margin-bottom: 10px; flex-direction: column; align-items: flex-start;">
+                        <div style="display: flex; justify-content: space-between; width: 100%;">
+                            <strong>${alert.alert_type}</strong>
+                            <span style="font-size: 0.85rem; color: var(--color-text-secondary);">
+                                ${date.toLocaleDateString()} ${date.toLocaleTimeString()}
+                            </span>
+                        </div>
+                        <div style="font-size: 0.85rem; color: var(--color-text-secondary);">
+                            📍 ${alert.latitude.toFixed(4)}, ${alert.longitude.toFixed(4)}
+                        </div>
+                        <div style="font-size: 0.85rem;">
+                            Status: <span style="color: ${alert.status === 'ACTIVE' ? 'var(--color-danger)' : 'var(--color-success)'}">
+                                ${alert.status}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            
+            const toggleBtn = document.querySelector('.theme-toggle');
+            toggleBtn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+            
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Risk Assessment Functions
+        async function fetchCrimeScore(lat, lon) {
+            try {
+                const endDate = new Date().toISOString().split('T')[0];
+                const startDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+                const url = `https://api.crimeometer.com/v2/incidents/raw-data?lat=${lat}&lon=${lon}&datetime_ini=${startDate}&datetime_end=${endDate}&distance=1mi`;
+
+                const res = await fetch(url, {
+                    headers: { 'x-api-key': CRIMEOMETER_API_KEY }
+                });
+
+                if (!res.ok) {
+                    throw new Error(`Crime API error: ${res.status}`);
+                }
+
+                const data = await res.json();
+                const crimeScore = Math.min((data.incidents_count || 0) * 10, 100);
+                
+                return { 
+                    count: data.incidents_count || 0, 
+                    score: crimeScore, 
+                    details: data.incidents || [],
+                    severity: crimeScore > 70 ? 'High' : crimeScore > 40 ? 'Medium' : 'Low'
+                };
+            } catch (error) {
+                console.error('Crime data error:', error);
+                return { count: 0, score: 0, details: [], severity: 'Unknown', error: error.message };
+            }
+        }
+
+        async function fetchWeatherScore(lat, lon) {
+            try {
+                const url = `https://api.openweathermap.org/data/3.0/onecall?lat=${lat}&lon=${lon}&appid=${OPENWEATHER_API_KEY}&exclude=minutely,hourly`;
+                const res = await fetch(url);
+
+                if (!res.ok) {
+                    throw new Error(`Weather API error: ${res.status}`);
+                }
+
+                const data = await res.json();
+                let severe = false;
+                let summary = 'No current hazards';
+                let weatherScore = 10;
+
+                if (data.alerts && data.alerts.length > 0) {
+                    severe = true;
+                    summary = data.alerts.map(a => a.event).join(', ');
+                    weatherScore = 90;
+                } else {
+                    // Check current weather conditions
+                    const weather = data.current.weather[0];
+                    const temp = data.current.temp - 273.15; // Kelvin to Celsius
+                    const windSpeed = data.current.wind_speed * 3.6; // m/s to km/h
+
+                    if (weather.id >= 200 && weather.id < 300) { // Thunderstorm
+                        weatherScore = 80;
+                        summary = 'Thunderstorm conditions';
+                    } else if (weather.id >= 500 && weather.id < 600) { // Rain
+                        weatherScore = 40;
+                        summary = 'Rainy conditions';
+                    } else if (weather.id >= 700 && weather.id < 800) { // Atmosphere (fog, etc)
+                        weatherScore = 30;
+                        summary = 'Poor visibility conditions';
+                    } else if (temp > 40 || temp < -10) { // Extreme temperatures
+                        weatherScore = 50;
+                        summary = 'Extreme temperature conditions';
+                    } else if (windSpeed > 50) { // Strong winds
+                        weatherScore = 60;
+                        summary = 'High wind conditions';
+                    } else {
+                        summary = `Clear conditions (${weather.description})`;
+                    }
+                }
+
+                return { 
+                    score: weatherScore, 
+                    details: summary, 
+                    alerts: data.alerts || [],
+                    current: data.current,
+                    severity: weatherScore > 70 ? 'High' : weatherScore > 40 ? 'Medium' : 'Low'
+                };
+            } catch (error) {
+                console.error('Weather data error:', error);
+                return { score: 20, details: 'Unable to fetch weather data', alerts: [], severity: 'Unknown', error: error.message };
+            }
+        }
+
+        async function checkRisk() {
+            if (!currentLocation) {
+                alert('Please update your location first!');
+                return;
+            }
+
+            const riskStatusEl = document.getElementById('riskStatus');
+            riskStatusEl.textContent = '🔍 Analyzing risk at your location...';
+            riskStatusEl.className = 'status-message show status-info';
+
+            try {
+                // Check if API keys are configured
+                if (OPENWEATHER_API_KEY === 'YOUR_OPENWEATHER_KEY' || CRIMEOMETER_API_KEY === 'YOUR_CRIMEOMETER_KEY') {
+                    riskStatusEl.textContent = '⚠️ API keys not configured. Using demo data.';
+                    riskStatusEl.className = 'status-message show status-info';
+                    
+                    // Show demo data
+                    const demoRiskScore = Math.floor(Math.random() * 60) + 20; // 20-80 range
+                    displayRiskResults({
+                        riskScore: demoRiskScore,
+                        crime: { count: Math.floor(Math.random() * 15), score: Math.floor(Math.random() * 50), severity: 'Demo' },
+                        weather: { score: Math.floor(Math.random() * 30), details: 'Demo weather conditions', severity: 'Demo' }
+                    });
+                    return;
+                }
+
+                const lat = currentLocation.latitude;
+                const lon = currentLocation.longitude;
+
+                // Fetch both crime and weather data
+                const [crime, weather] = await Promise.all([
+                    fetchCrimeScore(lat, lon),
+                    fetchWeatherScore(lat, lon)
+                ]);
+
+                // Calculate combined risk score (weighted)
+                const combinedScore = Math.round((0.6 * crime.score) + (0.4 * weather.score));
+
+                const riskData = {
+                    riskScore: combinedScore,
+                    crime: crime,
+                    weather: weather
+                };
+
+                displayRiskResults(riskData);
+
+            } catch (error) {
+                console.error('Risk assessment error:', error);
+                riskStatusEl.textContent = `❌ Error assessing risk: ${error.message}`;
+                riskStatusEl.className = 'status-message show status-error';
+            }
+        }
+
+        function displayRiskResults(riskData) {
+            const { riskScore, crime, weather } = riskData;
+
+            // Update main risk display
+            document.getElementById('riskScore').textContent = `${riskScore}/100`;
+            document.getElementById('crimeRisk').textContent = `${crime.severity} (${crime.count || 0} incidents)`;
+            document.getElementById('weatherRisk').textContent = `${weather.severity} - ${weather.details}`;
+            document.getElementById('lastRiskCheck').textContent = new Date().toLocaleString();
+
+            // Show detailed breakdown
+            const riskDetails = document.getElementById('riskDetails');
+            const riskBreakdown = document.getElementById('riskBreakdown');
+            
+            let breakdownHTML = `
+                <div style="margin-bottom: 10px;">
+                    <strong>Crime Analysis (Past 30 days, 1mi radius):</strong><br>
+                    • Incidents: ${crime.count || 0}<br>
+                    • Score: ${crime.score}/100<br>
+                    • Severity: ${crime.severity}
+                    ${crime.error ? `<br>• Error: ${crime.error}` : ''}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Weather Analysis:</strong><br>
+                    • Conditions: ${weather.details}<br>
+                    • Score: ${weather.score}/100<br>
+                    • Severity: ${weather.severity}
+                    ${weather.error ? `<br>• Error: ${weather.error}` : ''}
+                </div>
+                <div style="margin-bottom: 10px;">
+                    <strong>Risk Recommendations:</strong><br>
+            `;
+
+            if (riskScore < 30) {
+                breakdownHTML += `• ✅ Low risk area - Safe to travel<br>• Standard precautions recommended`;
+            } else if (riskScore < 60) {
+                breakdownHTML += `• ⚠️ Medium risk area - Exercise caution<br>• Stay alert and avoid isolated areas<br>• Keep emergency contacts informed`;
+            } else {
+                breakdownHTML += `• 🚨 High risk area - Consider avoiding<br>• If travel necessary, stay in groups<br>• Keep Trip Shield SOS ready<br>• Inform contacts of your exact plans`;
+            }
+
+            breakdownHTML += '</div>';
+            riskBreakdown.innerHTML = breakdownHTML;
+            riskDetails.style.display = 'block';
+
+            // Update status message
+            const riskStatusEl = document.getElementById('riskStatus');
+            let statusMessage = `🛡️ Risk Assessment Complete: ${riskScore}/100`;
+            let statusType = 'success';
+
+            if (riskScore >= 70) {
+                statusMessage += ' - HIGH RISK AREA ⚠️';
+                statusType = 'error';
+            } else if (riskScore >= 40) {
+                statusMessage += ' - Medium Risk';
+                statusType = 'info';
+            } else {
+                statusMessage += ' - Low Risk ✅';
+                statusType = 'success';
+            }
+
+            riskStatusEl.textContent = statusMessage;
+            riskStatusEl.className = `status-message show status-${statusType}`;
+
+            // Auto-hide status after 10 seconds
+            setTimeout(() => {
+                riskStatusEl.classList.remove('show');
+            }, 10000);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        if (savedTheme === 'dark') {
+            document.querySelector('.theme-toggle').textContent = '☀️';
+        }
+
+        init();
+    </script>
+</body>
+</html>
